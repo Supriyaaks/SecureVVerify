@@ -3,7 +3,7 @@
 **Privacy-Preserving Vehicle Number Plate Verification & Multisignature Blockchain Governance Platform**
 
 [![Repository](https://img.shields.io/badge/GitHub-Supriyaaks%2FSecureVVerify-101D2B?style=flat-square&logo=github)](https://github.com/Supriyaaks/SecureVVerify)
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Microservices-FFE58A?style=flat-square&labelColor=101D2B)](https://github.com/Supriyaaks/SecureVVerify)
+[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Microservices-FFE58A?style=flat-square&labelColor=101D2B)]
 [![Privacy](https://img.shields.io/badge/Privacy-HMAC%20%7C%20SHA--256%20%7C%20AES--GCM-166534?style=flat-square&labelColor=FFFDF5)](https://github.com/Supriyaaks/SecureVVerify)
 [![Blockchain](https://img.shields.io/badge/Governance-2--of--3%20EVM%20Multisig-B18A24?style=flat-square&labelColor=101D2B)](https://github.com/Supriyaaks/SecureVVerify)
 
