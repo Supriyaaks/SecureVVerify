@@ -33,12 +33,15 @@ export const AdminDashboardOverviewPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [ov, stats, logs, govReady] = await Promise.all([
+      const [ov, logs, govReady] = await Promise.all([
         ApiService.getAdminOverview(),
-        ApiService.getAdminRegistryStats().catch(() => null),
         ApiService.getAdminVerifications({ page: 1, page_size: 8 }),
         ApiService.getGovernanceReadiness().catch(() => null),
       ]);
+      // Reuse overview.registry_stats directly to avoid duplicate Supabase count queries; fallback only if absent
+      const stats = ov?.registry_stats
+        ? ov.registry_stats
+        : await ApiService.getAdminRegistryStats().catch(() => null);
       setOverview(ov);
       setRegistryStats(stats);
       setRecentLogs(logs.items);

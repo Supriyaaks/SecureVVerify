@@ -1,6 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol, Optional, List, Tuple, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime
+
+_STATS_EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="svv_p2_supabase")
 
 @dataclass
 class VehicleRecord:
@@ -265,40 +268,49 @@ class SupabaseVehicleRepository(VehicleRepository):
     ) -> Tuple[List[VehicleRecord], int]:
         page = max(1, page)
         page_size = max(1, min(page_size, 200))
-
-        # Exact count query first prevents PostgREST PGRST103 range errors on out-of-bounds pages
-        count_query = self._apply_vehicle_filters(
-            self.client.table("vehicles").select("id", count="exact"),
-            search=search,
-            status=status,
-        )
-        count_resp = count_query.limit(0).execute()
-        total = int(count_resp.count or 0)
-
         offset = (page - 1) * page_size
-        if total == 0 or offset >= total:
-            return [], total
+        end = offset + page_size - 1
 
-        end = min(offset + page_size - 1, total - 1)
+        # Fetch rows and exact count in a single PostgREST roundtrip
         data_query = self._apply_vehicle_filters(
-            self.client.table("vehicles").select("*"),
+            self.client.table("vehicles").select("*", count="exact"),
             search=search,
             status=status,
         )
-        response = data_query.order("registration_number").order("id").range(offset, end).execute()
-        records = [self._to_vehicle_record(rec) for rec in (response.data or [])]
-        return records, total
+        try:
+            response = data_query.order("registration_number").order("id").range(offset, end).execute()
+            total = int(response.count if response.count is not None else len(response.data or []))
+            records = [self._to_vehicle_record(rec) for rec in (response.data or [])]
+            return records, total
+        except Exception as exc:
+            # Handle out-of-range page offsets (PostgREST PGRST103 / HTTP 416) cleanly without losing total
+            err_str = str(exc)
+            if "PGRST103" in err_str or "416" in err_str or "Requested range" in err_str:
+                count_resp = self._apply_vehicle_filters(
+                    self.client.table("vehicles").select("id", count="exact"),
+                    search=search,
+                    status=status,
+                ).limit(0).execute()
+                return [], int(count_resp.count or 0)
+            raise
 
     def get_vehicle_stats(self) -> Dict[str, Any]:
-        total_resp = self.client.table("vehicles").select("id", count="exact").limit(0).execute()
-        active_resp = self.client.table("vehicles").select("id", count="exact").eq("status", "ACTIVE").limit(0).execute()
-        expired_resp = self.client.table("vehicles").select("id", count="exact").eq("status", "EXPIRED").limit(0).execute()
-        revoked_resp = self.client.table("vehicles").select("id", count="exact").eq("status", "REVOKED").limit(0).execute()
+        # Run all 4 Supabase exact-count queries concurrently (~1 RTT instead of 4 sequential RTTs)
+        def _count(status_val: Optional[str] = None) -> int:
+            q = self.client.table("vehicles").select("id", count="exact")
+            if status_val is not None:
+                q = q.eq("status", status_val)
+            return int(q.limit(0).execute().count or 0)
 
-        total = int(total_resp.count or 0)
-        active = int(active_resp.count or 0)
-        expired = int(expired_resp.count or 0)
-        revoked = int(revoked_resp.count or 0)
+        f_total = _STATS_EXECUTOR.submit(_count, None)
+        f_active = _STATS_EXECUTOR.submit(_count, "ACTIVE")
+        f_expired = _STATS_EXECUTOR.submit(_count, "EXPIRED")
+        f_revoked = _STATS_EXECUTOR.submit(_count, "REVOKED")
+
+        total = f_total.result()
+        active = f_active.result()
+        expired = f_expired.result()
+        revoked = f_revoked.result()
         statuses_sum = active + expired + revoked
         other = max(0, total - statuses_sum)
         return {

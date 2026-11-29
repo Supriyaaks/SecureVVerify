@@ -58,16 +58,18 @@ export const AdminGovernancePage: React.FC = () => {
       setTotalProposals(propRes.total);
       setApproverUsers(usersRes);
       setAuditItems(auditRes.items);
-      if (propRes.items.length > 0 && !selectedProposalId) {
+      if (propRes.items.length > 0) {
         const firstPid = propRes.items.find((i) => i.proposal_id)?.proposal_id || null;
-        if (firstPid) setSelectedProposalId(firstPid);
+        if (firstPid) {
+          setSelectedProposalId((prev) => prev ?? firstPid);
+        }
       }
     } catch (err: unknown) {
       setError(formatGovernanceApiError(err, 'Failed to load blockchain governance status.'));
     } finally {
       setLoading(false);
     }
-  }, [page, selectedProposalId]);
+  }, [page]);
 
   useEffect(() => {
     loadGovernance();

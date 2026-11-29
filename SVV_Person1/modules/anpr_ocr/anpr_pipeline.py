@@ -38,15 +38,18 @@ class ANPRPipeline:
             }
 
         final_plates = []
-        for idx, det in enumerate(detections):
+        # Process highest-confidence detections first so secondary low-conf false positives skip heavy multi-crop fallbacks
+        ordered_dets = sorted(detections, key=lambda d: d.get("confidence", 0.0), reverse=True)
+        for det in ordered_dets:
             crop = det["crop"]
             bbox = det["bbox"]
             det_conf = det["confidence"]
             ocr_res = self.ocr.recognize(crop)
 
-            # Fallback passes only when initial recognition fails or produces non-standard structure
+            # Fallback passes only when initial recognition fails/invalid AND either no high-conf plate found yet or det_conf >= 0.70
             is_valid_structure = bool(ocr_res.get("success") and is_valid_indian_plate(ocr_res.get("text") or ""))
-            if not ocr_res.get("nonplate_banner"):
+            allow_fallback = (not final_plates) or (det_conf >= 0.70)
+            if allow_fallback and not ocr_res.get("nonplate_banner"):
                 for cand_key in ("expanded_crop", "two_line_crop"):
                     if is_valid_structure:
                         break
@@ -64,7 +67,7 @@ class ANPRPipeline:
 
             if ocr_res["success"]:
                 final_plates.append({
-                    "plate_index": idx,
+                    "plate_index": len(final_plates),
                     "plate_text": ocr_res["text"],
                     "detection_confidence": det_conf,
                     "ocr_confidence": ocr_res["confidence"],

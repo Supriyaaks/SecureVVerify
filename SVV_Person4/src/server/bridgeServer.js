@@ -148,21 +148,44 @@ async function verifyGovernanceAlignment({
   const slotBindings = {};
   const seenAddresses = new Set();
 
-  for (const slot of [1, 2, 3]) {
-    const signer = approverSlotSigners.get(slot);
-    if (!signer) {
-      return {
-        valid: false,
-        reason: `Approver signer for slot ${slot} is not configured on Person 4 bridge`,
-        required_approvals: 2,
-        registry_address: registryAddress || null,
-        governance_address: governanceAddress || null,
-        chain_approvers: [],
-        slot_bindings: slotBindings,
-      };
-    }
+  // Resolve all 3 slot signer addresses and fetch on-chain approvers in parallel
+  const slotNumbers = [1, 2, 3];
+  const signers = slotNumbers.map((slot) => approverSlotSigners.get(slot));
+  const missingIdx = signers.findIndex((s) => !s);
+  if (missingIdx !== -1) {
+    return {
+      valid: false,
+      reason: `Approver signer for slot ${slotNumbers[missingIdx]} is not configured on Person 4 bridge`,
+      required_approvals: 2,
+      registry_address: registryAddress || null,
+      governance_address: governanceAddress || null,
+      chain_approvers: [],
+      slot_bindings: slotBindings,
+    };
+  }
 
-    const addr = assertValidAddress(await signer.getAddress(), `approver_slot_${slot}`);
+  let resolvedAddresses;
+  let rawChainApprovers;
+  try {
+    [resolvedAddresses, rawChainApprovers] = await Promise.all([
+      Promise.all(signers.map((s) => s.getAddress())),
+      governanceService.getApprovers(),
+    ]);
+  } catch (err) {
+    return {
+      valid: false,
+      reason: `Unable to query on-chain MultisigGovernance approvers: ${err.message}`,
+      required_approvals: 2,
+      registry_address: registryAddress || null,
+      governance_address: governanceAddress || null,
+      chain_approvers: [],
+      slot_bindings: slotBindings,
+    };
+  }
+
+  for (let i = 0; i < slotNumbers.length; i += 1) {
+    const slot = slotNumbers[i];
+    const addr = assertValidAddress(resolvedAddresses[i], `approver_slot_${slot}`);
     const lower = addr.toLowerCase();
     if (seenAddresses.has(lower)) {
       return {
@@ -196,20 +219,7 @@ async function verifyGovernanceAlignment({
     slotBindings[String(slot)] = addr;
   }
 
-  let chainApprovers;
-  try {
-    chainApprovers = (await governanceService.getApprovers()).map((a) => ethers.getAddress(a));
-  } catch (err) {
-    return {
-      valid: false,
-      reason: `Unable to query on-chain MultisigGovernance approvers: ${err.message}`,
-      required_approvals: 2,
-      registry_address: registryAddress || null,
-      governance_address: governanceAddress || null,
-      chain_approvers: [],
-      slot_bindings: slotBindings,
-    };
-  }
+  const chainApprovers = rawChainApprovers.map((a) => ethers.getAddress(a));
 
   if (chainApprovers.length !== 3) {
     return {
@@ -223,7 +233,7 @@ async function verifyGovernanceAlignment({
     };
   }
 
-  for (const slot of [1, 2, 3]) {
+  for (const slot of slotNumbers) {
     const slotAddr = slotBindings[String(slot)];
     const expectedOnChain = chainApprovers[slot - 1];
     if (slotAddr.toLowerCase() !== expectedOnChain.toLowerCase()) {
@@ -237,8 +247,15 @@ async function verifyGovernanceAlignment({
         slot_bindings: slotBindings,
       };
     }
-    const activeOnChain = await governanceService.isApprover(slotAddr);
-    if (!activeOnChain) {
+  }
+
+  const activeFlags = await Promise.all(
+    slotNumbers.map((slot) => governanceService.isApprover(slotBindings[String(slot)]))
+  );
+  for (let i = 0; i < slotNumbers.length; i += 1) {
+    if (!activeFlags[i]) {
+      const slot = slotNumbers[i];
+      const slotAddr = slotBindings[String(slot)];
       return {
         valid: false,
         reason: `Slot ${slot} wallet (${slotAddr}) is not an active APPROVER_ROLE on-chain`,

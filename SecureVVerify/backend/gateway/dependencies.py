@@ -40,11 +40,6 @@ def get_gateway_db(request: Request) -> Generator[Session, None, None]:
 
     db: Session = session_factory()
     try:
-        if not check_gateway_db_health(db):
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Gateway database is unavailable.",
-            )
         yield db
     except HTTPException:
         db.rollback()

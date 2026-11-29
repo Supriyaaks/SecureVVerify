@@ -1,9 +1,13 @@
+import asyncio
 import logging
+import os
 import numpy as np
 import cv2
+import torch
 from fastapi import FastAPI, File, UploadFile, HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from typing import List
 from contextlib import asynccontextmanager
 
@@ -27,6 +31,12 @@ class ANPRResponse(BaseModel):
     plates: List[PlateResult]
 
 ml_models = {}
+_OCR_SEMAPHORE = asyncio.Semaphore(max(1, int(os.getenv("ANPR_MAX_CONCURRENT", "2"))))
+
+
+def _run_pipeline_inference(pipeline: ANPRPipeline, img: np.ndarray) -> dict:
+    with torch.inference_mode():
+        return pipeline.process_image(img)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -87,7 +97,8 @@ async def recognize(file: UploadFile = File(...)):
     if "pipeline" not in ml_models:
         raise HTTPException(status_code=503, detail="Pipeline not ready")
 
-    result = ml_models["pipeline"].process_image(img)
+    async with _OCR_SEMAPHORE:
+        result = await run_in_threadpool(_run_pipeline_inference, ml_models["pipeline"], img)
 
     if result["status"] == "error":
         raise HTTPException(status_code=500, detail=result["message"])

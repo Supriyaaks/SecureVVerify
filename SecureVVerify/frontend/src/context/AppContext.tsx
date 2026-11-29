@@ -168,8 +168,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
-    checkBackendHealth();
-  }, [checkBackendHealth]);
+    if (isAuthenticated) {
+      checkBackendHealth();
+    }
+  }, [isAuthenticated, checkBackendHealth]);
 
   const loginWithGateway = async (
     email: string,
