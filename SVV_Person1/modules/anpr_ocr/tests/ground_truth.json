@@ -1,0 +1,42 @@
+{
+    "indian_licence_plate (11).jpg": {
+        "bbox": null,
+        "text": null
+    },
+    "indian_licence_plate (12).jpg": {
+        "bbox": [
+            20,
+            150,
+            100,
+            200
+        ],
+        "text": "KA01AB1234"
+    },
+    "indian_licence_plate (13).jpg": {
+        "bbox": [
+            50,
+            160,
+            120,
+            210
+        ],
+        "text": "DL01XY5678"
+    },
+    "indian_licence_plate (14).jpg": {
+        "bbox": [
+            10,
+            170,
+            90,
+            220
+        ],
+        "text": "MH12CD9012"
+    },
+    "indian_licence_plate (15).jpg": {
+        "bbox": [
+            100,
+            180,
+            180,
+            230
+        ],
+        "text": "TN07ZZ4321"
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "invalid-vehicle-detection",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blockchain-Based Detection of Invalid Vehicle Numbers While Preserving Privacy",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend test",
+    "preview": "npm --prefix frontend run preview",
+    "lint": "npm --prefix frontend run lint"
+  },
+  "keywords": [
+    "blockchain",
+    "vehicle-verification",
+    "privacy-preserving",
+    "anpr",
+    "ocr",
+    "rto"
+  ],
+  "author": "Person 4: Frontend Development & UI Integration",
+  "license": "MIT"
+}

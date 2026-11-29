@@ -1,0 +1,43 @@
+{
+  "environment": "local-hardhat-development-only",
+  "warning": "Ephemeral local development addresses only. Resetting or restarting the local Hardhat node clears chain state and requires redeploying contracts, which may assign new addresses if nonce order changes.",
+  "network": "localhost",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "chainId": 31337,
+  "deployedAtUtc": "2026-11-27T08:08:54Z",
+  "deployerInitialAdmin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "approvers": {
+    "slot1": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "slot2": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "slot3": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+  },
+  "approvalThreshold": 2,
+  "requiredApproversCount": 3,
+  "contracts": {
+    "EnvironmentCheck": {
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "deploymentTxHash": "0xeee1a4d41c83612570fb4d00af0f929a6aa65e45beb00fc26dbcac48d27105ba",
+      "blockNumber": 1
+    },
+    "VerificationProofRegistry": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "deploymentTxHash": "0x90a48e79e064f640efcee630d6d47f774920d2150f69bb5fa5f239ed04c4a846",
+      "blockNumber": 2
+    },
+    "MultisigGovernance": {
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "deploymentTxHash": "0x4134de1023b25e3961c1f342c586f2d452c30e4dd552eb897002a607569d1e3b",
+      "blockNumber": 3
+    }
+  },
+  "linkage": {
+    "method": "VerificationProofRegistry.setGovernanceContract(address)",
+    "txHash": "0x246c533c6605243042a1e19a05e1b89263933cc988fc6797280e42992393f184",
+    "blockNumber": 4,
+    "verifiedOnChainGovernanceContract": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+  },
+  "redeployCommands": {
+    "startNode": "cd C:\\Users\\WCT\\Documents\\MINI\\SVV_Person4 && npx hardhat node --hostname 127.0.0.1 --port 8545",
+    "deployContracts": "cd C:\\Users\\WCT\\Documents\\MINI\\SVV_Person4 && npx hardhat run scripts/deploy.js --network localhost"
+  }
+}

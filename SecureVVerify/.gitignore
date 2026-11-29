@@ -1,0 +1,47 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+backend/gateway.db
+backend/gateway.db-wal
+backend/gateway.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Node dependencies
+node_modules/
+
+# Frontend build outputs
+dist/
+build/
+.vite/
+coverage/
+
+# Hardhat generated files
+contracts/artifacts/
+contracts/cache/
+
+# Logs
+*.log
+full_logs.txt
+logs.txt
+output.txt
+backend_logs.txt
+backend_errors.txt
+backend_output.txt
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/

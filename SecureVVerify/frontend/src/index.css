@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory-50: #FFFDF5;
+  --color-ivory-100: #FFF9E5;
+  --color-lemon-200: #FFF1A8;
+  --color-yellow-300: #FFE58A;
+  --color-gold-600: #B18A24;
+  --color-navy-900: #101D2B;
+  --color-navy-800: #17283A;
+  --color-charcoal-900: #243044;
+  --color-charcoal-700: #526174;
+  --color-charcoal-500: #718096;
+  --color-warm-border: #E8DFC1;
+
+  --color-emerald-accent: #166534;
+  --color-blue-accent: #1E40AF;
+  --color-warning-orange: #92400E;
+  --color-danger-red: #991B1B;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ==========================================================================
+   APPROVED DESIGN SYSTEM: PERMANENT LIGHT THEME
+   Warm Ivory (#FFFDF5), Pure White (#FFFFFF), Soft Lemon (#FFF1A8),
+   Muted Gold (#B18A24), Dark Charcoal Text (#243044), Dark Navy Sidebar (#101D2B)
+   ========================================================================== */
+
+:root {
+  --bg-app: #FFFDF5;
+  --bg-surface: #FFF9E5;
+  --bg-card: #FFFFFF;
+  --bg-card-secondary: #FFF9E5;
+  --bg-sidebar: #101D2B;
+  --bg-sidebar-secondary: #17283A;
+  --bg-input: #FFFFFF;
+  --border-subtle: #E8DFC1;
+  --border-hover: #B18A24;
+  --border-accent: rgba(177, 138, 36, 0.45);
+
+  --text-main: #243044;
+  --text-secondary: #526174;
+  --text-muted: #718096;
+
+  --accent-primary: #B18A24;
+  --accent-secondary: #FFE58A;
+  --accent-soft: #FFF1A8;
+  --accent-glow: rgba(255, 229, 138, 0.35);
+
+  --card-shadow: 0 4px 18px -2px rgba(36, 48, 68, 0.06), 0 2px 6px -1px rgba(36, 48, 68, 0.04);
+  --card-shadow-hover: 0 10px 25px -4px rgba(177, 138, 36, 0.16), 0 4px 10px -2px rgba(36, 48, 68, 0.06);
+
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  margin: 0;
+  min-height: 100vh;
+}
+
+@keyframes svvFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: svvFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ==========================================================================
+   APPROVED CARDS & CONTAINERS
+   ========================================================================== */
+
+.admin-surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-surface-card:hover {
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--border-hover);
+}
+
+.card-elegant {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-elegant:hover {
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--border-hover);
+}
+
+/* Backward compatibility for existing .card-dark */
+.card-dark {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-dark:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-dark-hover:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Gradient Text (Navy to Gold Accent) */
+.gradient-text {
+  background: linear-gradient(135deg, #101D2B 0%, #243044 50%, #B18A24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Primary Button: Professional Dark Navy with Muted Gold Hover */
+.gradient-btn-primary {
+  background: #101D2B;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px -2px rgba(16, 29, 43, 0.2);
+  border: 1px solid #17283A;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gradient-btn-primary:hover {
+  background: #17283A;
+  border-color: #B18A24;
+  color: #FFE58A;
+  box-shadow: 0 6px 18px -2px rgba(177, 138, 36, 0.25);
+  transform: translateY(-1px);
+}
+
+.gradient-btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Soft Lemon / Gold Accent Tags */
+.badge-lavender,
+.badge-pink {
+  background: #FFF1A8;
+  color: #243044;
+  border: 1px solid #FFE58A;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   GLOBAL UTILITY OVERRIDES (Ensures 100% Light Theme Consistency)
+   ========================================================================== */
+
+.bg-\[\#060B18\] { background-color: #FFFDF5 !important; }
+.bg-\[\#0B1328\] { background-color: #FFFFFF !important; }
+.bg-\[\#0B1328\]\/95 { background-color: rgba(255, 255, 255, 0.98) !important; }
+.bg-\[\#070E23\] { background-color: #FFF9E5 !important; }
+.bg-\[\#101622\] { background-color: #FFF9E5 !important; }
+.bg-\[\#0B0F17\] { background-color: #FFFDF5 !important; }
+.bg-\[\#131B26\] { background-color: #FFF9E5 !important; }
+.bg-\[\#080C13\] { background-color: #FFFFFF !important; }
+.bg-\[\#080F22\] { background-color: #FFF9E5 !important; }
+.bg-slate-900\/70,
+.bg-slate-900\/80,
+.bg-slate-900 { background-color: #FFFFFF !important; }
+
+.border-slate-800,
+.border-slate-800\/60,
+.border-slate-800\/80,
+.border-slate-700,
+.border-slate-700\/80,
+.border-\[\#1F293D\] { border-color: #E8DFC1 !important; }
+
+.text-slate-100,
+.text-slate-200,
+.text-gray-100,
+.text-gray-200 { color: #243044 !important; }
+
+.text-slate-300,
+.text-slate-400,
+.text-gray-300,
+.text-gray-400 { color: #526174 !important; }
+
+.text-slate-500,
+.text-gray-500 { color: #718096 !important; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* ==========================================================================
+   ISOLATED FORMAL REPORT PRINT STYLING
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+  }
+
+  html, body {
+    width: 100% !important;
+    height: auto !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11pt !important;
+    line-height: 1.4 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  aside,
+  header,
+  nav,
+  footer,
+  button,
+  input,
+  select,
+  textarea,
+  .no-print,
+  [role="navigation"],
+  [role="banner"],
+  [role="contentinfo"] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .lg\:pl-64,
+  div,
+  main,
+  section {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .print-only,
+  .formal-report-document {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    page-break-inside: avoid;
+  }
+
+  .print-only * {
+    visibility: visible !important;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}

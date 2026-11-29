@@ -1,0 +1,40 @@
+node_modules/
+**/node_modules/
+logs/
+scratch/
+**/__pycache__/
+**/.venv/
+**/venv/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+*.log
+
+# Local backups and generated files
+.backups/
+**/.backups/
+**/node_modules/
+**/dist/
+**/build/
+**/__pycache__/
+**/.venv/
+**/venv/
+**/tests/output/
+**/cache/
+**/artifacts/
+*.db
+*.sqlite
+*.sqlite3
+*.pt
+*.log
+
+# Local vehicle datasets
+SVV_Person2/data/processed/master_vehicles.csv
+SVV_Person2/data/processed/master_vehicles_import.csv
+SVV_Person2/data/raw/github_vahan/India_VAHAN_Dataset.csv
+
+# Local OCR model weights
+SecureVVerify/backend/anpr/models/

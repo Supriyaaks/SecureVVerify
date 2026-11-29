@@ -1,0 +1,152 @@
+{
+    "indian_licence_plate (12).jpg": {
+        "bbox": [
+            28,
+            162,
+            81,
+            181
+        ],
+        "confidence": 0.5639945864677429,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate (13).jpg": {
+        "bbox": [
+            61,
+            209,
+            96,
+            222
+        ],
+        "confidence": 0.6612152457237244,
+        "dimensions": [
+            151,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate (14).jpg": {
+        "bbox": [
+            94,
+            108,
+            120,
+            117
+        ],
+        "confidence": 0.7767916321754456,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate (15).jpg": {
+        "bbox": [
+            107,
+            121,
+            158,
+            154
+        ],
+        "confidence": 0.8999636769294739,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate (17).jpg": {
+        "bbox": [
+            69,
+            106,
+            137,
+            130
+        ],
+        "confidence": 0.948091983795166,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate(10).jpg": {
+        "bbox": [
+            110,
+            217,
+            156,
+            228
+        ],
+        "confidence": 0.8538112044334412,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate(5).jpg": {
+        "bbox": [
+            116,
+            161,
+            157,
+            173
+        ],
+        "confidence": 0.8309082388877869,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate(7).jpg": {
+        "bbox": [
+            121,
+            192,
+            197,
+            231
+        ],
+        "confidence": 0.8321297764778137,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate(8).jpg": {
+        "bbox": [
+            79,
+            112,
+            113,
+            127
+        ],
+        "confidence": 0.7321741580963135,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    },
+    "indian_licence_plate(9).jpg": {
+        "bbox": [
+            122,
+            121,
+            156,
+            131
+        ],
+        "confidence": 0.621466875076294,
+        "dimensions": [
+            240,
+            320
+        ],
+        "status": "model_generated",
+        "text": null
+    }
+}
