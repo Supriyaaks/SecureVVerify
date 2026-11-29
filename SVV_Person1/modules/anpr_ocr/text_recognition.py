@@ -381,19 +381,18 @@ class PlateOCR:
             sharpened = 255 - sharpened
         return cv2.copyMakeBorder(sharpened, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255)
 
-    def _build_variants(self, crop) -> List[Tuple[str, np.ndarray, Dict[str, Any]]]:
-        """Build ordered visual preprocessing variants from fastest/cleanest to robust fallbacks."""
+    def _iter_variants(self, crop):
+        """Lazily yield ordered visual preprocessing variants so clean plates exit without wasted transforms."""
         norm = self._normalize_crop(crop)
         if norm is None:
-            return []
+            return
         orig_h = int(crop.shape[0])
-        variants: List[Tuple[str, np.ndarray, Dict[str, Any]]] = []
 
-        # 1. Normalized BGR + clean white border
+        # 1. Fastest/cleanest: Normalized BGR + clean white border
         bordered_bgr = cv2.copyMakeBorder(norm, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=[255, 255, 255])
-        variants.append(("bordered_bgr", bordered_bgr, {}))
+        yield ("bordered_bgr", bordered_bgr, {})
 
-        # Geometric rectification (perspective trapezoid quad -> fallback Hough tilt rotation)
+        # Lazily compute geometric rectification only if variant 1 did not early-exit
         warped = self._warp_plate_quad(norm, orig_h=orig_h)
         if warped is not None:
             rect_bgr = warped
@@ -403,14 +402,13 @@ class PlateOCR:
 
         rect_gray = self._to_gray(rect_bgr)
         is_dark_plate = self._needs_polarity_invert(rect_gray)
-        # Use mild bilateral denoising on tiny (<60px) crops to avoid JPEG noise artifacts while keeping strokes crisp
         rect_den = cv2.bilateralFilter(rect_gray, 5, 32, 32) if orig_h >= 60 else cv2.bilateralFilter(rect_gray, 5, 22, 22)
         clahe = cv2.createCLAHE(clipLimit=2.1, tileGridSize=(8, 8)).apply(rect_den)
         blurred = cv2.GaussianBlur(clahe, (0, 0), 1.0)
         sharp = cv2.addWeighted(clahe, 1.38, blurred, -0.38, 0)
         if is_dark_plate:
             sharp = 255 - sharp
-        variants.append(("rectified_clahe", cv2.copyMakeBorder(sharp, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255), {}))
+        yield ("rectified_clahe", cv2.copyMakeBorder(sharp, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255), {})
 
         # 3. Adaptive dark-foreground closing (fuses internal HSRP security watermark gaps)
         k_close = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
@@ -424,22 +422,22 @@ class PlateOCR:
             10,
         )
         ad_closed = cv2.morphologyEx(ad_inv, cv2.MORPH_CLOSE, k_close)
-        variants.append(("adaptive_closed", cv2.copyMakeBorder(255 - ad_closed, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255), {}))
+        yield ("adaptive_closed", cv2.copyMakeBorder(255 - ad_closed, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255), {})
 
         # 4. Relaxed CRAFT low-contrast pass for low-res/glared/blurred plates
         low_kwargs: Dict[str, Any] = {"low_text": 0.28, "link_threshold": 0.28, "text_threshold": 0.55}
         if orig_h < 55:
             low_kwargs["mag_ratio"] = 1.5
             low_kwargs["contrast_ths"] = 0.05
-        variants.append(
-            (
-                "rectified_lowtext",
-                cv2.copyMakeBorder(rect_bgr if not is_dark_plate else (255 - rect_gray), 14, 14, 18, 18, cv2.BORDER_CONSTANT, value=[255, 255, 255] if not is_dark_plate else 255),
-                low_kwargs,
-            )
+        yield (
+            "rectified_lowtext",
+            cv2.copyMakeBorder(rect_bgr if not is_dark_plate else (255 - rect_gray), 14, 14, 18, 18, cv2.BORDER_CONSTANT, value=[255, 255, 255] if not is_dark_plate else 255),
+            low_kwargs,
         )
 
-        return variants
+    def _build_variants(self, crop) -> List[Tuple[str, np.ndarray, Dict[str, Any]]]:
+        """Return all ordered visual preprocessing variants (preserved for compatibility/tests)."""
+        return list(self._iter_variants(crop))
 
     def normalize(self, text):
         return re.sub(r"[^a-zA-Z0-9]", "", text).upper()
@@ -705,7 +703,6 @@ class PlateOCR:
             return {"success": False, "text": None, "confidence": 0.0, "message": "Empty image"}
 
         try:
-            variants = self._build_variants(crop)
             best_candidate: Optional[Dict[str, Any]] = None
 
             def score_cand(cand: Dict[str, Any]) -> Tuple[int, int, int, int, int, float]:
@@ -720,7 +717,7 @@ class PlateOCR:
 
             fast_nonplate = False
 
-            for vname, img_variant, ez_kwargs in variants:
+            for vname, img_variant, ez_kwargs in self._iter_variants(crop):
                 # Skip slower 4th low-text pass if variants 1-3 already produced a valid plate
                 if vname == "rectified_lowtext" and best_candidate is not None and is_valid_indian_plate(best_candidate["text"]) and best_candidate["confidence"] >= MIN_OCR_CONFIDENCE:
                     break

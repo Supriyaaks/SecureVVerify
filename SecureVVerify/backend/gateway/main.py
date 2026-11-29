@@ -2,6 +2,7 @@
 SecureVVerify — Auth, Session & Audit Gateway FastAPI Entry Point (Port 8003).
 """
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator, Dict, Optional
@@ -9,6 +10,7 @@ from typing import AsyncGenerator, Dict, Optional
 import httpx
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.gateway.bootstrap import ensure_rto_admin, ensure_rto_approvers
@@ -51,7 +53,9 @@ def create_gateway_app(
             ensure_rto_approvers(db, cfg)
 
         owns_http = http_client_override is None
-        application.state.http_client = http_client_override or httpx.AsyncClient()
+        application.state.http_client = http_client_override or httpx.AsyncClient(
+            limits=httpx.Limits(max_connections=100, max_keepalive_connections=30, keepalive_expiry=30.0)
+        )
         logger.info("SecureVVerify Gateway initialized.")
         try:
             yield
@@ -75,6 +79,7 @@ def create_gateway_app(
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     app.include_router(auth_router, prefix="/api/v1/gateway")
     app.include_router(verify_router, prefix="/api/v1/gateway")
@@ -133,15 +138,20 @@ def create_gateway_app(
                 return "online"
             return "not_ready"
 
+        async def _disabled() -> str:
+            return "disabled"
+
+        p1_st, p2_st, p3_st, p4_st = await asyncio.gather(
+            _probe(active_cfg.person1_url),
+            _probe(active_cfg.person2_url),
+            _probe(active_cfg.person3_url),
+            _probe_person4(active_cfg.person4_base_url) if active_cfg.person4_enabled else _disabled(),
+        )
         upstreams: Dict[str, str] = {
-            "person1_anpr": await _probe(active_cfg.person1_url),
-            "person2_registry": await _probe(active_cfg.person2_url),
-            "person3_privacy": await _probe(active_cfg.person3_url),
-            "person4_blockchain": (
-                (await _probe_person4(active_cfg.person4_base_url))
-                if active_cfg.person4_enabled
-                else "disabled"
-            ),
+            "person1_anpr": p1_st,
+            "person2_registry": p2_st,
+            "person3_privacy": p3_st,
+            "person4_blockchain": p4_st,
         }
 
         payload = {

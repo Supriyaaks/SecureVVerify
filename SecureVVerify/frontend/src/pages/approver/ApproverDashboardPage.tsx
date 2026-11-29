@@ -60,16 +60,18 @@ export const ApproverDashboardPage: React.FC<ApproverDashboardPageProps> = ({
       setProposals(propRes.items);
       setTotalProposals(propRes.total);
       setAuditItems(auditRes.items);
-      if (propRes.items.length > 0 && !selectedProposalId) {
+      if (propRes.items.length > 0) {
         const firstPid = propRes.items.find((i) => i.proposal_id)?.proposal_id || null;
-        if (firstPid) setSelectedProposalId(firstPid);
+        if (firstPid) {
+          setSelectedProposalId((prev) => prev ?? firstPid);
+        }
       }
     } catch (err: unknown) {
       setError(formatGovernanceApiError(err, 'Failed to load RTO Approver workspace.'));
     } finally {
       setLoading(false);
     }
-  }, [page, selectedProposalId]);
+  }, [page]);
 
   useEffect(() => {
     loadApproverData();

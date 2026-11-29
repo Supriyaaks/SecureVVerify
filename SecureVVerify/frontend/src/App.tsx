@@ -1,37 +1,40 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { ToastContainer } from './components/common/ToastContainer';
 
-// Public & Auth Pages
+// Public & Auth Pages (kept eager for fast cold first-paint)
 import { LandingPage } from './pages/public/LandingPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { UnauthorizedPage } from './pages/auth/UnauthorizedPage';
 
-// Settings Page
-import { SettingsPage } from './pages/settings/SettingsPage';
+// Lazy-loaded Portal Views for route-level code splitting
+const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const VerifierOverviewPage = lazy(() => import('./pages/verifier/VerifierOverviewPage').then(m => ({ default: m.VerifierOverviewPage })));
+const OcrVerificationPage = lazy(() => import('./pages/verifier/OcrVerificationPage').then(m => ({ default: m.OcrVerificationPage })));
+const ManualVerificationPage = lazy(() => import('./pages/verifier/ManualVerificationPage').then(m => ({ default: m.ManualVerificationPage })));
+const VerificationHistoryPage = lazy(() => import('./pages/verifier/VerificationHistoryPage').then(m => ({ default: m.VerificationHistoryPage })));
 
-// Verifier Dashboard Pages (Preserved Phase 13)
-import { VerifierOverviewPage } from './pages/verifier/VerifierOverviewPage';
-import { OcrVerificationPage } from './pages/verifier/OcrVerificationPage';
-import { ManualVerificationPage } from './pages/verifier/ManualVerificationPage';
-import { VerificationHistoryPage } from './pages/verifier/VerificationHistoryPage';
+const AdminDashboardOverviewPage = lazy(() => import('./pages/admin/AdminDashboardOverviewPage').then(m => ({ default: m.AdminDashboardOverviewPage })));
+const AdminVerificationOverviewPage = lazy(() => import('./pages/admin/AdminVerificationOverviewPage').then(m => ({ default: m.AdminVerificationOverviewPage })));
+const AdminPendingVerificationsPage = lazy(() => import('./pages/admin/AdminPendingVerificationsPage').then(m => ({ default: m.AdminPendingVerificationsPage })));
+const AdminAllVerificationsPage = lazy(() => import('./pages/admin/AdminAllVerificationsPage').then(m => ({ default: m.AdminAllVerificationsPage })));
+const AdminRegistryPage = lazy(() => import('./pages/admin/AdminRegistryPage').then(m => ({ default: m.AdminRegistryPage })));
+const AdminFilteredVehiclesPage = lazy(() => import('./pages/admin/AdminFilteredVehiclesPage').then(m => ({ default: m.AdminFilteredVehiclesPage })));
+const AdminAnalyticsReportsPage = lazy(() => import('./pages/admin/AdminAnalyticsReportsPage').then(m => ({ default: m.AdminAnalyticsReportsPage })));
+const AdminAuditViewerPage = lazy(() => import('./pages/admin/AdminAuditViewerPage').then(m => ({ default: m.AdminAuditViewerPage })));
+const AdminUserManagementPage = lazy(() => import('./pages/admin/AdminUserManagementPage').then(m => ({ default: m.AdminUserManagementPage })));
+const AdminGovernancePage = lazy(() => import('./pages/admin/AdminGovernancePage').then(m => ({ default: m.AdminGovernancePage })));
+const ApproverDashboardPage = lazy(() => import('./pages/approver/ApproverDashboardPage').then(m => ({ default: m.ApproverDashboardPage })));
 
-// RTO Admin Dashboard Pages (Phases 5-12)
-import { AdminDashboardOverviewPage } from './pages/admin/AdminDashboardOverviewPage';
-import { AdminVerificationOverviewPage } from './pages/admin/AdminVerificationOverviewPage';
-import { AdminPendingVerificationsPage } from './pages/admin/AdminPendingVerificationsPage';
-import { AdminAllVerificationsPage } from './pages/admin/AdminAllVerificationsPage';
-import { AdminRegistryPage } from './pages/admin/AdminRegistryPage';
-import { AdminFilteredVehiclesPage } from './pages/admin/AdminFilteredVehiclesPage';
-import { AdminAnalyticsReportsPage } from './pages/admin/AdminAnalyticsReportsPage';
-import { AdminAuditViewerPage } from './pages/admin/AdminAuditViewerPage';
-import { AdminUserManagementPage } from './pages/admin/AdminUserManagementPage';
-import { AdminGovernancePage } from './pages/admin/AdminGovernancePage';
-import { ApproverDashboardPage } from './pages/approver/ApproverDashboardPage';
+const RouteFallback: React.FC = () => (
+  <div className="min-h-[40vh] flex items-center justify-center text-xs text-[#526174]">
+    Loading view...
+  </div>
+);
 
 const getDefaultDashboardRoute = (role?: string): string => {
   if (role === 'RTO_ADMIN') return '/admin';
@@ -59,6 +62,7 @@ export const App: React.FC = () => {
   return (
     <AppProvider>
       <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Public Landing & Auth Routes (Standalone Dark Navy Layout) */}
           <Route path="/" element={<LandingPage />} />
@@ -267,6 +271,7 @@ export const App: React.FC = () => {
           {/* Fallback */}
           <Route path="*" element={<FallbackRedirect />} />
         </Routes>
+        </Suspense>
         <ToastContainer />
       </BrowserRouter>
     </AppProvider>

@@ -42,6 +42,8 @@ def create_gateway_engine(database_url: Optional[str] = None) -> Engine:
             cursor.execute("PRAGMA synchronous=NORMAL;")
             cursor.execute("PRAGMA foreign_keys=ON;")
             cursor.execute("PRAGMA busy_timeout=5000;")
+            cursor.execute("PRAGMA temp_store=MEMORY;")
+            cursor.execute("PRAGMA cache_size=-16000;")
             cursor.close()
 
     return engine
